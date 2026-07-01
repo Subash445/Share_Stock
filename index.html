@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEPSE Ledger — Technical Read Desk</title>
+<style>
+  :root{
+    --paper:#F2E9D8;
+    --paper-line:#c9bc9c;
+    --ink:#231d14;
+    --ink-soft:#5a5140;
+    --red:#a3341f;
+    --green:#3f6b3f;
+    --gold:#b6862e;
+    --card:#fbf6ea;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:
+      repeating-linear-gradient(var(--paper) 0px, var(--paper) 27px, var(--paper-line) 28px);
+    color:var(--ink);
+    font-family:Georgia, 'Times New Roman', serif;
+    line-height:1.5;
+  }
+  header{
+    padding:36px 24px 20px;
+    border-bottom:3px double var(--ink);
+    max-width:1100px;
+    margin:0 auto;
+  }
+  header .eyebrow{
+    font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+  h1{
+    margin:6px 0 4px;
+    font-size:clamp(28px,4vw,42px);
+    font-weight:400;
+    letter-spacing:.01em;
+  }
+  header p.tag{
+    margin:0;
+    color:var(--ink-soft);
+    font-size:15px;
+    max-width:640px;
+  }
+  .index-strip{
+    margin-top:16px;
+    font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+    font-size:12px;
+    color:var(--ink-soft);
+    border-top:1px solid var(--paper-line);
+    padding-top:10px;
+  }
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:28px 24px 80px;
+    display:grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap:28px;
+  }
+  @media (max-width:860px){ main{grid-template-columns:1fr;} }
+  section.panel{
+    background:var(--card);
+    border:1px solid var(--paper-line);
+    box-shadow: 3px 3px 0 rgba(35,29,20,0.08);
+    padding:22px;
+  }
+  h2{
+    font-size:15px;
+    text-transform:uppercase;
+    letter-spacing:.1em;
+    font-weight:600;
+    margin:0 0 4px;
+    border-bottom:1px solid var(--paper-line);
+    padding-bottom:8px;
+  }
+  h2 small{
+    display:block;
+    text-transform:none;
+    letter-spacing:0;
+    font-weight:400;
+    font-family: ui-monospace, monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    margin-top:3px;
+  }
+  label{
+    display:block;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--ink-soft);
+    margin:14px 0 4px;
+  }
+  input, textarea{
+    width:100%;
+    font-family: ui-monospace, 'SF Mono', 'Courier New', monospace;
+    font-size:13px;
+    padding:9px 10px;
+    border:1px solid var(--ink-soft);
+    background:#fff;
+    color:var(--ink);
+  }
+  textarea{resize:vertical;min-height:120px;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .hint{font-size:11px;color:var(--ink-soft);margin-top:4px;font-family: ui-monospace, monospace;}
+  button{
+    font-family: ui-monospace, monospace;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-size:12px;
+    padding:11px 18px;
+    border:1px solid var(--ink);
+    background:var(--ink);
+    color:var(--paper);
+    cursor:pointer;
+  }
+  button.ghost{
+    background:transparent;
+    color:var(--ink);
+  }
+  .btn-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+
+  /* stamp */
+  .stamp-wrap{
+    display:flex;
+    justify-content:center;
+    padding:18px 0 10px;
+  }
+  .stamp{
+    border:4px solid var(--stamp-color, var(--ink-soft));
+    color:var(--stamp-color, var(--ink-soft));
+    border-radius:50%;
+    width:168px;height:168px;
+    display:flex;align-items:center;justify-content:center;
+    text-align:center;
+    transform:rotate(-8deg);
+    font-family: ui-monospace, monospace;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    font-weight:700;
+    font-size:15px;
+    line-height:1.25;
+    opacity:0.92;
+  }
+  .stamp .sub{display:block;font-size:9px;letter-spacing:.12em;font-weight:400;margin-top:5px;}
+
+  .metric{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:8px 0;
+    border-bottom:1px dashed var(--paper-line);
+    font-family: ui-monospace, monospace;
+    font-size:13px;
+  }
+  .metric .k{color:var(--ink-soft);}
+  .metric .v{font-weight:700;}
+  .up{color:var(--green);}
+  .down{color:var(--red);}
+
+  .reasons{
+    margin-top:16px;
+    padding-left:0;
+    list-style:none;
+  }
+  .reasons li{
+    font-size:13px;
+    padding:7px 0 7px 20px;
+    position:relative;
+    border-bottom:1px solid var(--paper-line);
+  }
+  .reasons li::before{
+    content:"§";
+    position:absolute;left:0;top:7px;
+    color:var(--gold);
+    font-weight:700;
+  }
+  .disclaimer{
+    margin-top:22px;
+    font-size:12px;
+    color:var(--ink-soft);
+    border:1px dashed var(--ink-soft);
+    padding:12px 14px;
+    background:rgba(182,134,46,0.06);
+  }
+  footer{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 24px 50px;
+    font-size:12px;
+    color:var(--ink-soft);
+    font-family: ui-monospace, monospace;
+  }
+  .empty{color:var(--ink-soft);font-size:13px;font-style:italic;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Nepal Stock Exchange · Reading Desk</div>
+  <h1>NEPSE Ledger</h1>
+  <p class="tag">Paste real price/volume history for a counter, add its fundamentals, and the desk works through the technicals, the valuation, and the volume story before it stamps a read — not a command.</p>
+  <div class="index-strip" id="indexStrip">NEPSE index (reference snapshot, not live): 2,630.72 — checked Jun 29, 2026. Refresh this yourself before trusting it.</div>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>1 — Enter the counter<small>Data in, honestly — no data, no read</small></h2>
+
+    <label>Symbol</label>
+    <input id="symbol" placeholder="e.g. NABIL">
+
+    <label>Sector</label>
+    <input id="sector" placeholder="e.g. Commercial Bank / Hydropower / Microfinance">
+
+    <label>Daily price &amp; volume history (oldest → newest, one per line)</label>
+    <textarea id="ohlcv" placeholder="date,close,volume
+2026-06-01,780,42000
+2026-06-02,785,38500
+..."></textarea>
+    <div class="hint">Format: YYYY-MM-DD,close,volume &nbsp;·&nbsp; Copy this out of Merolagani's Price History tab or your broker's export. 20+ days gives a real SMA20/RSI read; 50+ is better.</div>
+
+    <div class="row3">
+      <div>
+        <label>EPS (Rs)</label>
+        <input id="eps" type="number" step="0.01" placeholder="e.g. 42.5">
+      </div>
+      <div>
+        <label>Book value/share (Rs)</label>
+        <input id="bookValue" type="number" step="0.01" placeholder="e.g. 250">
+      </div>
+      <div>
+        <label>Latest dividend (%)</label>
+        <input id="dividend" type="number" step="0.01" placeholder="e.g. 15">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="runAnalysis()">Read this counter</button>
+      <button class="ghost" onclick="loadSample()">Load sample data</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>2 — The read<small id="counterLabel">Waiting for a counter</small></h2>
+    <div id="output">
+      <p class="empty">Nothing entered yet. Load the sample, or paste your own counter's history and press "Read this counter."</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  This is an analytical read of the numbers you provide — technical trend, momentum, volume conviction, and basic valuation. It is not investment advice, not a broker, and not a guarantee. NEPSE data delays, circuit breakers, and floorsheet manipulation can all break a purely technical read. Verify against Merolagani / ShareSansar / NepseAlpha / your broker before acting, and consider your own risk tolerance. Deployment and live-data notes are in DEPLOY.md.
+</footer>
+
+<script>
+function parseSeries(raw){
+  return raw.trim().split('\n').map(l=>l.trim()).filter(Boolean)
+    .map(line=>{
+      const parts = line.split(',').map(s=>s.trim());
+      if(parts.length<3) return null;
+      const [date, close, volume] = parts;
+      const c = parseFloat(close), v = parseFloat(volume);
+      if(isNaN(c)||isNaN(v)) return null;
+      return {date, close:c, volume:v};
+    }).filter(Boolean);
+}
+
+function sma(arr, n){
+  if(arr.length < n) return null;
+  const slice = arr.slice(-n);
+  return slice.reduce((a,b)=>a+b,0)/n;
+}
+
+function rsi(closes, n=14){
+  if(closes.length < n+1) return null;
+  let gains=0, losses=0;
+  for(let i=closes.length-n; i<closes.length; i++){
+    const diff = closes[i]-closes[i-1];
+    if(diff>=0) gains+=diff; else losses-=diff;
+  }
+  const avgGain = gains/n, avgLoss = losses/n;
+  if(avgLoss===0) return 100;
+  const rs = avgGain/avgLoss;
+  return 100 - (100/(1+rs));
+}
+
+function fmt(n, d=2){
+  if(n===null||n===undefined||isNaN(n)) return '—';
+  return n.toLocaleString('en-IN', {maximumFractionDigits:d, minimumFractionDigits:0});
+}
+
+function loadSample(){
+  document.getElementById('symbol').value = 'SAMPLE';
+  document.getElementById('sector').value = 'Commercial Bank (illustrative — not real data)';
+  document.getElementById('eps').value = 38.4;
+  document.getElementById('bookValue').value = 245;
+  document.getElementById('dividend').value = 12.5;
+
+  let price = 720, rows = [];
+  const start = new Date('2026-04-01');
+  for(let i=0;i<55;i++){
+    const d = new Date(start); d.setDate(d.getDate()+i);
+    const drift = Math.sin(i/9)*3 + (i>38 ? 1.4 : 0.2);
+    price = Math.max(500, price + drift + (Math.random()-0.45)*6);
+    const vol = Math.round(20000 + Math.random()*15000 + (i>38 ? 12000 : 0));
+    rows.push(`${d.toISOString().slice(0,10)},${price.toFixed(2)},${vol}`);
+  }
+  document.getElementById('ohlcv').value = rows.join('\n');
+}
+
+function runAnalysis(){
+  const symbol = document.getElementById('symbol').value.trim() || 'This counter';
+  const sector = document.getElementById('sector').value.trim();
+  const eps = parseFloat(document.getElementById('eps').value);
+  const bv = parseFloat(document.getElementById('bookValue').value);
+  const div = parseFloat(document.getElementById('dividend').value);
+  const series = parseSeries(document.getElementById('ohlcv').value);
+
+  document.getElementById('counterLabel').textContent = symbol + (sector ? ' · '+sector : '');
+
+  const out = document.getElementById('output');
+
+  if(series.length < 5){
+    out.innerHTML = '<p class="empty">Need at least a handful of dated rows (20+ ideally) to say anything real about trend or momentum. Paste more history.</p>';
+    return;
+  }
+
+  const closes = series.map(r=>r.close);
+  const volumes = series.map(r=>r.volume);
+  const ltp = closes[closes.length-1];
+  const sma20 = sma(closes,20);
+  const sma50 = sma(closes,50);
+  const rsi14 = rsi(closes,14);
+
+  const last5vol = volumes.slice(-5);
+  const prior5vol = volumes.slice(-10,-5);
+  const volAvgLast5 = last5vol.length ? last5vol.reduce((a,b)=>a+b,0)/last5vol.length : null;
+  const volAvgPrior5 = prior5vol.length===5 ? prior5vol.reduce((a,b)=>a+b,0)/5 : null;
+  const volTrendUp = (volAvgLast5!==null && volAvgPrior5!==null) ? volAvgLast5 > volAvgPrior5*1.1 : null;
+
+  const priceChange20 = closes.length>=21 ? ((ltp/closes[closes.length-21])-1)*100 : null;
+
+  const pe = (!isNaN(eps) && eps>0) ? ltp/eps : null;
+  const pb = (!isNaN(bv) && bv>0) ? ltp/bv : null;
+
+  // scoring — additive, transparent
+  let score = 0;
+  const reasons = [];
+
+  if(sma20!==null && ltp > sma20){
+    score += 1; reasons.push(`Price (Rs ${fmt(ltp)}) is trading above its 20-day average (Rs ${fmt(sma20)}) — short-term trend is up.`);
+  } else if(sma20!==null){
+    score -= 1; reasons.push(`Price (Rs ${fmt(ltp)}) is below its 20-day average (Rs ${fmt(sma20)}) — short-term trend is soft.`);
+  }
+
+  if(sma20!==null && sma50!==null){
+    if(sma20 > sma50){
+      score += 1; reasons.push(`20-day average sits above the 50-day average — a golden-cross style setup, medium-term trend leaning bullish.`);
+    } else {
+      score -= 1; reasons.push(`20-day average sits below the 50-day average — medium-term trend leaning bearish.`);
+    }
+  } else {
+    reasons.push(`Not enough history yet for a 20-vs-50-day trend cross (need 50+ days).`);
+  }
+
+  if(rsi14!==null){
+    if(rsi14 > 70){
+      score -= 1; reasons.push(`RSI-14 is ${fmt(rsi14,1)} — into overbought territory, momentum may be stretched.`);
+    } else if(rsi14 < 30){
+      score += 1; reasons.push(`RSI-14 is ${fmt(rsi14,1)} — oversold territory, selling may be exhausted.`);
+    } else {
+      reasons.push(`RSI-14 is ${fmt(rsi14,1)} — neutral, no momentum extreme either way.`);
+    }
+  }
+
+  if(volTrendUp===true){
+    score += (sma20!==null && ltp>sma20) ? 1 : -0.5;
+    reasons.push(`Volume over the last 5 sessions is running above the prior 5 — conviction is building` + ((sma20!==null && ltp>sma20) ? ' behind the up-move.' : ', but price isn\'t confirming it upward — worth watching closely.'));
+  } else if(volTrendUp===false){
+    reasons.push(`Volume has cooled off versus the prior 5 sessions — less conviction either way right now.`);
+  }
+
+  if(pe!==null){
+    if(pe < 15){
+      score += 1; reasons.push(`P/E of ${fmt(pe,1)}x on trailing EPS is on the cheaper side for NEPSE — worth checking why the market's pricing it low.`);
+    } else if(pe > 30){
+      score -= 1; reasons.push(`P/E of ${fmt(pe,1)}x is rich for NEPSE — the price is running ahead of trailing earnings.`);
+    } else {
+      reasons.push(`P/E of ${fmt(pe,1)}x is in a middling range for NEPSE.`);
+    }
+  } else {
+    reasons.push(`No EPS entered — valuation read is incomplete.`);
+  }
+
+  if(pb!==null){
+    reasons.push(`Trading at ${fmt(pb,2)}x book value.`);
+  }
+
+  if(!isNaN(div)){
+    if(div >= 10){ score += 0.5; reasons.push(`Dividend of ${fmt(div,1)}% adds a real income cushion while you hold.`); }
+    else { reasons.push(`Dividend of ${fmt(div,1)}% is modest — this is more a price-appreciation play than an income one.`); }
+  }
+
+  let label, sub, color;
+  if(score >= 2.5){ label='ACCUMULATE'; sub='signals lean favourable'; color='var(--green)'; }
+  else if(score <= -2){ label='REDUCE / CAUTION'; sub='signals lean unfavourable'; color='var(--red)'; }
+  else { label='HOLD / WATCH'; sub='signals are mixed'; color='var(--gold)'; }
+
+  out.innerHTML = `
+    <div class="stamp-wrap">
+      <div class="stamp" style="--stamp-color:${color}">${label}<span class="sub">${sub}</span></div>
+    </div>
+    <div class="metric"><span class="k">LTP</span><span class="v">Rs ${fmt(ltp)}</span></div>
+    <div class="metric"><span class="k">SMA 20 / 50</span><span class="v">${fmt(sma20)} / ${fmt(sma50)}</span></div>
+    <div class="metric"><span class="k">RSI (14)</span><span class="v">${fmt(rsi14,1)}</span></div>
+    <div class="metric"><span class="k">20-day price change</span><span class="v ${priceChange20>0?'up':priceChange20<0?'down':''}">${priceChange20!==null?fmt(priceChange20,1)+'%':'—'}</span></div>
+    <div class="metric"><span class="k">P/E · P/B</span><span class="v">${pe?fmt(pe,1)+'x':'—'} · ${pb?fmt(pb,2)+'x':'—'}</span></div>
+    <ul class="reasons">${reasons.map(r=>`<li>${r}</li>`).join('')}</ul>
+    <div class="disclaimer">This is a rules-based read of the data you supplied — not a recommendation, and not aware of news, corporate actions, or floorsheet-level manipulation that regularly moves NEPSE counters. Cross-check before you trade.</div>
+  `;
+}
+</script>
+
+</body>
+</html>
